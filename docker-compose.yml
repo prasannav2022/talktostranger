@@ -1,0 +1,59 @@
+# Development on one machine only. Never expose these service credentials publicly.
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: vibe
+      POSTGRES_DB: vibe
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Choose a URL-safe database password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vibe -d vibe"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes: ["data:/var/lib/postgresql"]
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  voice:
+    image: livekit/livekit-server:v1.14.1
+    command: ["--dev","--bind","0.0.0.0","--node-ip","127.0.0.1"]
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+  api:
+    build: ./apps/ai-service
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      voice: {condition: service_started}
+    environment:
+      DATABASE_URL: postgresql://vibe:${DB_PASSWORD}@db:5432/vibe
+      REDIS_URL: redis://redis:6379/0
+      LIVEKIT_URL: http://voice:7880
+      LIVEKIT_PUBLIC_URL: ws://localhost:7880
+      LIVEKIT_API_KEY: devkey
+      LIVEKIT_API_SECRET: secret
+      AUTH_MODE: ${AUTH_MODE:-local}
+      COOKIE_SECURE: "false"
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      RETENTION_DAYS: ${RETENTION_DAYS:-90}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/config')"]
+      interval: 5s
+      retries: 20
+      timeout: 4s
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ./apps/web
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  data:

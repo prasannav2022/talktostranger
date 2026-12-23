@@ -1,0 +1,47 @@
+name: Verify VibeTalk
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: ci_only
+        ports: ["5432:5432"]
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+      livekit:
+        image: livekit/livekit-server:v1.14.1
+        env:
+          LIVEKIT_KEYS: "ci: ci_only_key_for_disposable_stack_001"
+        ports: ["7880:7880"]
+    env:
+      DATABASE_URL: postgresql://postgres:ci_only@127.0.0.1:5432/postgres
+      REDIS_URL: redis://127.0.0.1:6379/0
+      LIVEKIT_URL: http://127.0.0.1:7880
+      LIVEKIT_API_KEY: ci
+      LIVEKIT_API_SECRET: ci_only_key_for_disposable_stack_001
+      AUTH_MODE: local
+      COOKIE_SECURE: 'false'
+      VT_INTEGRATION: '1'
+      USE_TF: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r apps/ai-service/requirements.txt
+      - run: ruff check apps/ai-service tests
+      - run: python -m pytest -q
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run lint
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
+      - run: npm run check
+        working-directory: apps/web

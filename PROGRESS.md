@@ -1,0 +1,19 @@
+# Progress
+
+VibeTalk now supports a guest-first voice search by country. Manual age approval is removed. The matching service uses the saved birthday on every eligibility check. The queue now explains when other searchers are incompatible. Both people can independently pause the three quick filters during their current search. No cloud resources were created.
+
+## Verified locally
+
+- 41 Python tests passed with all integrations enabled, including concurrent pair claims, disjoint age filters, hard safety gates, live availability, guest quota races, guest upgrade, consent withdrawal, model activation and rollback. Added release credential validation, public proxy header and cookie checks, legacy-profile eligibility, reciprocal country selection and fallback when the highest-ranked match goes offline.
+- Actual CPU MiniLM returned 384-dimensional vectors. Verified PostgreSQL 18 with pgvector storage, cosine self-distance and removal. Redis 5.0.14.1 native Windows test instance served the sorted set and limiter. Deployment targets Redis 7.
+- Two Python LiveKit RTC clients connected to local LiveKit 1.14.1. One published a generated tone and the other received nonzero audio. Verified server confirmation, ending, rating, duplicate rejection and reporting. No private microphone capture.
+- Deterministic five-language simulation with seed 721 and 600 arrivals produced 30 exclusions, 254 pairs, 36 abandonments and 26 remaining. Median wait among paired participants was 14.84 simulated seconds and P95 was 103.45. Synthetic arrivals and outcomes only. No inference about production quality or uplift.
+- Next.js production build, standalone TypeScript, ESLint and Ruff passed. Five Chrome tests passed against an isolated local stack, covering guest onboarding, phone and desktop layout, country persistence, the rules dialog and a two-guest LiveKit connection with generated media. Also verified the hosted Google authorization request against a simulated provider. No real Google login was attempted. Reproduced the incompatible age-band scenario using two disposable visitors. Widening only one side kept the pair waiting. Widening both sides allowed a mutually accepted LiveKit call. The test checked refresh, the guest quota and restoration of saved settings. The proxy test exposed a missing client address on development requests. It now uses a shared fallback limiter when no address is available.
+- Warnings during integration tests were the local LiveKit development key length and Starlette's test-client HTTP transport deprecation.
+- Both Compose files passed config validation. Caddy validated the HTTPS configuration. The provisioning command ran twice against an isolated database and the runtime role could read the eligibility view.
+
+## Next verification
+
+The Oracle Resource Manager stack for a dedicated Ubuntu Arm host is in deploy/oracle. Terraform 1.5.7 with the signed oracle/oci 7.32.0 provider passed local validation. Oracle sign-in, quota checks, the tenancy plan and deployment are pending. The stack accepts a public SSH key and single administrator address. Application credentials stay on the server.
+
+Docker Engine and hosting credentials were unavailable. Run the Linux stack on an isolated VM, test HTTPS, Google/Supabase login, LiveKit Cloud, two real devices on separate networks, TURN and recovery. Confirm moderation, age assurance, data deletion and support arrangements before public promotion. See DEPLOYMENT.md. The weighted ranker remains active. There is no representative production cohort or measured improvement claim.

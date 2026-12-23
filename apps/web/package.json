@@ -1,0 +1,32 @@
+{
+  "name": "vibetalk-web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "check": "tsc --noEmit",
+    "lint": "eslint app",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "livekit-client": "2.26.3",
+    "lucide-react": "^0.577.0",
+    "@supabase/supabase-js": "^2.98.0",
+    "tailwindcss": "^4.2.0",
+    "@tailwindcss/postcss": "^4.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@playwright/test": "^1.58.0",
+    "eslint": "^9.39.2",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3.8.1"
+  }
+}

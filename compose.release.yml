@@ -1,0 +1,109 @@
+name: vibetalk-beta
+
+x-api: &api
+  image: vibetalk-api:beta
+  build: ./apps/ai-service
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    networks: [storage]
+    environment:
+      POSTGRES_DB: vibe
+      POSTGRES_USER: vt_owner
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?Create the owner password}
+    volumes: [data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "vt_owner", "-d", "vibe"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: [storage]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Create the Redis password}
+    command: ["redis-server","--requirepass","${REDIS_PASSWORD}","--save","","--appendonly","no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  provision:
+    <<: *api
+    networks: [storage]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://vt_owner:${OWNER_PASSWORD}@db:5432/vibe
+      APP_PASSWORD: ${APP_PASSWORD:?Create the application password}
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
+    command: ["python","-m","match.provision"]
+  api:
+    <<: *api
+    restart: unless-stopped
+    networks: [storage, voice]
+    depends_on:
+      provision: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    environment:
+      APP_ENV: production
+      AUTH_MODE: supabase
+      GOOGLE_LOGIN: ${GOOGLE_LOGIN:-true}
+      EMAIL_LOGIN: ${EMAIL_LOGIN:-false}
+      COOKIE_SECURE: "true"
+      DATABASE_URL: postgresql://vt_runtime:${APP_PASSWORD}@db:5432/vibe
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      LIVEKIT_URL: ${LIVEKIT_URL:?Use the project WSS URL}
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_URL}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Missing voice API key}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Missing voice API secret}
+      SUPABASE_URL: ${SUPABASE_URL:?Missing Auth URL}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?Missing Supabase publishable key}
+      OMP_NUM_THREADS: "2"
+      RETENTION_DAYS: ${RETENTION_DAYS:-90}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=8)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    command: ["uvicorn","match.app:app","--host","0.0.0.0","--port","8000","--no-proxy-headers","--no-access-log"]
+  web:
+    build:
+      context: ./apps/web
+      args:
+        PUBLIC_EDGE: "1"
+    restart: unless-stopped
+    networks: [ui]
+    security_opt: ["no-new-privileges:true"]
+  edge:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    networks: [ui, voice]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_started}
+    environment:
+      SITE_HOST: ${SITE_HOST:?Set your public DNS name}
+      SUPABASE_URL: ${SUPABASE_URL}
+      LIVEKIT_URL: ${LIVEKIT_URL}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+networks:
+  storage:
+    internal: true
+  ui:
+    internal: true
+  voice: {}
+volumes:
+  data: {}
+  config: {}
+  certificates: {}
