@@ -12,6 +12,16 @@ This is a web app. Testers open a link in a browser. The VM runs Next.js, FastAP
 
 Free limits and availability can change. Check the dashboards before creating resources. The machine size is a starting configuration. No capacity benchmark has been performed.
 
+## Render Python API service
+
+For a Render Python Web Service linked to this repository, use:
+
+- Root Directory: `apps/ai-service`
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn match.app:app --host 0.0.0.0 --port $PORT`
+
+The repository pins Python 3.12.10 in `.python-version`. Do not use `poetry install`: the root `pyproject.toml` configures Ruff and does not define a Poetry package. These settings build only the API, not the Next.js web app. The API also requires PostgreSQL with pgvector, Redis, Supabase and LiveKit settings. The current production validator expects Compose service hostnames (`db` and `redis`), so external managed database and Redis URLs need compatible application configuration before production startup.
+
 ## Oracle Resource Manager option
 
 The separate VibeTalk-Oracle.zip contains the three files in deploy/oracle at its root. It sets up infrastructure only. An existing suitable VM can skip this step. Never create a second VM without checking the remaining free allowance.
