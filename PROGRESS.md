@@ -24,6 +24,11 @@ Render lists January 23, 2027 as the free database expiry. Use disposable test d
 
 ## Next verification
 
+Supabase project `VibeTalk` (`bsriawdyoszemigdpiqz`) is active in ap-southeast-1. The initial VibeTalk PostgreSQL schema and pgvector migration were applied on December 24, 2026; no tables contain user or test data. Configure the server `DATABASE_URL`, `SUPABASE_URL` and publishable key before testing hosted login. The Supabase audit reports RLS disabled on the public application tables; do not expose those tables through Supabase Data API until reviewed policies are applied.
+
+- Executed December 24, 2026: Python tests passed with 38 tests and 15 integration skips; Ruff passed. Supabase was active and healthy, the migration was present, and account/guest/identity counts were zero.
+- Repository fix: `render.yaml` now declares `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` as dashboard-managed environment variables for the `vibetalk` Render service. External blocker: set those values on the deployed web service and redeploy the `render-vibetalk` branch. `/api/config` must report `"voice":true` before live-device voice verification. OAuth redirect settings remain separate.
+
 Connect the LiveKit Cloud project to the Render web service and redeploy. Verify the voice configuration, guest account upgrade, two-person call and TURN on separate devices and networks. Email/password login is configured. Hosted sign-in has not been tested. Supabase and Google login remain optional.
 
 The Oracle Resource Manager stack for a dedicated Ubuntu Arm host is in deploy/oracle. Terraform 1.5.7 with the signed oracle/oci 7.32.0 provider passed local validation. Oracle sign-in, quota checks, the tenancy plan and deployment are pending. The stack accepts a public SSH key and single administrator address. Application credentials stay on the server.
