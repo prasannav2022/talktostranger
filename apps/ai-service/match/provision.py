@@ -22,6 +22,8 @@ def main():
         db.execute("""GRANT SELECT,INSERT,UPDATE,DELETE ON accounts,guests,identities,sessions,busy,
         safety,observations,models,contributors,policy,changes TO vt_runtime""")
         db.execute("GRANT SELECT ON matching_accounts TO vt_runtime")
+        if os.getenv("AUTH_MODE") == "local":
+            db.execute("GRANT SELECT,INSERT ON local_login TO vt_runtime")
 
 
 if __name__ == "__main__":

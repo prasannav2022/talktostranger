@@ -1,4 +1,18 @@
-# VibeTalk beta on one free VM
+# Deploy VibeTalk
+
+## Render preview
+
+Use the [Render Blueprint](https://render.com/deploy?repo=https://github.com/prasannav2022/talktostranger/tree/render-vibetalk) from the `render-vibetalk` branch. Check the workspace for an existing deployment first. This branch uses the repository root, `render.yaml` and `deploy/Render.Dockerfile`. The Docker build exports the Next.js UI and bundles it with FastAPI. One URL serves the interface and the same-origin API. No laptop or public tunnel is needed.
+
+1. Check that the proposed web service, Key Value and PostgreSQL database all use the Free plan in Singapore. Both data stores must have empty external IP allow lists. Avoid duplicating existing services or accepting a paid substitute. The Blueprint generates the runtime password and resolves private store addresses. Set automatic Blueprint sync off to review changes before applying them.
+2. The first start enables pgvector, installs the schema and grants the application role access. The application uses secure guest cookies and its built-in email/password login. Email ownership verification, recovery and Google login are unavailable in this configuration. Use disposable accounts. To enable Supabase instead, configure the same provider settings documented below before registering real members. Existing email identities do not migrate automatically.
+3. Set `LIVEKIT_URL` (the project's wss:// address), `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` together in the web service's Environment section and redeploy. Keep keys server-side. While all three are absent, the UI reports calls offline and the API rejects new queue joins without spending guest searches. Partial settings stop startup.
+4. Check the service's HTTPS address, `/api/ready` (Postgres and Key Value) and `/api/config` (voice configuration). Verify the front page, guest count, two independent profiles, both acceptances, microphone, end call and block in two browsers. Confirm both participants joined on the LiveKit dashboard. The readiness check alone does not verify media.
+5. [Free Render limits](https://render.com/docs/free) include idle spin-down after 15 minutes, a shared workspace hour allowance and database expiry after 30 days. Free Key Value can lose sessions and presence on restart. Restrict testing to disposable data, plan migration before expiry, and use the production checklist before a public launch. Render may require account verification. This configuration makes no paid upgrades.
+
+The Render image bundles a checksum-verified quantized ONNX export of the same multilingual MiniLM model. It performs local CPU inference on consenting profiles. Model training remains an offline operation with the full Python dependencies. Test capacity on the actual host before increasing usage.
+
+## Single VM alternative
 
 This is a web app. Testers open a link in a browser. The VM runs Next.js, FastAPI, MiniLM, PostgreSQL with pgvector and Redis. LiveKit Cloud handles voice. Supabase handles account login only. You can move the same Compose project to a paid Linux server later.
 
@@ -11,16 +25,6 @@ This is a web app. Testers open a link in a browser. The VM runs Next.js, FastAP
 5. The beta defaults to Google sign-in. Turn off unused providers in Supabase itself. The app's login toggles control what the browser shows. To offer email sign-up, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp), test confirmation delivery and set EMAIL_LOGIN=true. Supabase's built-in sender restricts recipients to the project team. Always keep at least one configured provider.
 
 Free limits and availability can change. Check the dashboards before creating resources. The machine size is a starting configuration. No capacity benchmark has been performed.
-
-## Render Python API service
-
-For a Render Python Web Service linked to this repository, use:
-
-- Root Directory: `apps/ai-service`
-- Build Command: `pip install -r requirements.txt`
-- Start Command: `uvicorn match.app:app --host 0.0.0.0 --port $PORT`
-
-The repository pins Python 3.12.10 in `.python-version`. Do not use `poetry install`: the root `pyproject.toml` configures Ruff and does not define a Poetry package. These settings build only the API, not the Next.js web app. The API also requires PostgreSQL with pgvector, Redis, Supabase and LiveKit settings. The current production validator expects Compose service hostnames (`db` and `redis`), so external managed database and Redis URLs need compatible application configuration before production startup.
 
 ## Oracle Resource Manager option
 

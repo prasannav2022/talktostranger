@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 export type Config = {
   local: boolean;
+  voice: boolean;
   google: boolean;
   email: boolean;
   url: string;

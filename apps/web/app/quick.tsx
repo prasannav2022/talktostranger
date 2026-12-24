@@ -40,6 +40,7 @@ export function defaults(u?: Account): Choice {
   };
 }
 export function Quick({
+  voice = true,
   user,
   countries,
   run,
@@ -50,6 +51,7 @@ export function Quick({
   choose,
   discover,
 }: {
+  voice?: boolean;
   user?: Account;
   countries: string[];
   run: () => void;
@@ -211,13 +213,23 @@ export function Quick({
         </fieldset>
         <button
           className="primary"
-          disabled={pending}
+          disabled={pending || (!voice && !exhausted)}
           id="search"
           onClick={exhausted ? signup : run}
         >
-          {exhausted ? "Sign up to continue" : "Start search"}
+          {exhausted
+            ? "Sign up to continue"
+            : voice
+              ? "Start search"
+              : "Voice calls offline"}
           <ArrowRight />
         </button>
+        {!voice && (
+          <small className="center" role="status">
+            Voice setup is pending. You can edit your profile without using a
+            search.
+          </small>
+        )}
         {(!user || user.guest) && (
           <small className="center">
             {user?.remaining ?? 5} of 5 guest searches left · Sign up for more

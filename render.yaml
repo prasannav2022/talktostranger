@@ -1,0 +1,46 @@
+# Single-origin free preview. Set the three LIVEKIT_* values in Render to enable calls.
+services:
+  - type: web
+    name: vibetalk
+    runtime: docker
+    branch: render-vibetalk
+    dockerfilePath: ./deploy/Render.Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/ready
+    envVars:
+      - key: APP_ENV
+        value: render
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: AUTH_MODE
+        value: local
+      - key: APP_PASSWORD
+        generateValue: true
+      - key: OWNER_DATABASE_URL
+        fromDatabase:
+          name: vibetalk-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: vibetalk-presence
+          property: connectionString
+
+  - type: keyvalue
+    name: vibetalk-presence
+    plan: free
+    region: singapore
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: vibetalk-postgres
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    databaseName: vibetalk
+    user: vt_owner
+    ipAllowList: []

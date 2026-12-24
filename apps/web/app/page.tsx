@@ -551,6 +551,7 @@ export default function Page() {
             <div className="lobby">
               <div>
                 <Quick
+                  voice={cfg.voice}
                   user={user}
                   countries={cfg.countries}
                   choice={choice}

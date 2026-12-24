@@ -13,6 +13,7 @@
 - [x] Unit, integration, competition, simulation and generated-audio coverage.
 - [ ] Representative production data, operator-reviewed model promotion and live A/B results.
 - [x] Chrome guest-to-guest call with generated media and responsive country picker. Separate beta Compose stack, HTTPS proxy, application role and startup checks.
+- [x] Render Blueprint and single-origin web/API build, compact consent-based embedding path and offline voice protection. Validated locally.
 - [ ] Hosted authentication, real-device audio, TURN and cloud deployment verification.
 
 ## Broader master brief

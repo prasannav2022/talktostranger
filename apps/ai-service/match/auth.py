@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 import secrets
+from threading import BoundedSemaphore
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -15,6 +16,7 @@ from .ranking import Input
 
 bearer = HTTPBearer(auto_error=False)
 COOKIE = "vt_guest"
+password_slots = BoundedSemaphore(1)
 
 
 def client_address(request: Request):
@@ -87,7 +89,9 @@ class Login(Input):
 
 
 def password_hash(password, salt):
-    return hashlib.scrypt(password.encode(), salt=salt, n=2**15, r=8, p=2, maxmem=67108864).hex()
+    # Bound simultaneous 32 MiB scrypt allocations on small hosts.
+    with password_slots:
+        return hashlib.scrypt(password.encode(), salt=salt, n=2**15, r=8, p=2, maxmem=67108864).hex()
 
 
 def login(data: Login, request: Request, response: Response):

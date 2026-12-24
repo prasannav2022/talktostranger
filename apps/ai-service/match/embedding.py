@@ -10,6 +10,10 @@ lock = Lock()
 
 @lru_cache(maxsize=1)
 def encoder():
+    if os.getenv("COMPACT_MODEL_PATH"):
+        from .compact import CompactEncoder
+
+        return CompactEncoder(os.environ["COMPACT_MODEL_PATH"])
     from sentence_transformers import SentenceTransformer
 
     return SentenceTransformer(os.getenv("MODEL_PATH") or MODEL, device="cpu", trust_remote_code=False)
@@ -21,9 +25,11 @@ def embed(profile):
     # Encode fields separately so a long biography cannot truncate all topics.
     parts = [", ".join(profile.interests), profile.bio, ", ".join(profile.topics)]
     with lock:
-        vectors = encoder().encode(
-            [s for s in parts if s], normalize_embeddings=True, show_progress_bar=False
-        )
+        texts = [s for s in parts if s]
+        if os.getenv("COMPACT_MODEL_PATH"):
+            vectors = encoder().encode(texts)
+        else:
+            vectors = encoder().encode(texts, normalize_embeddings=True, show_progress_bar=False)
     mean = np.mean(vectors, axis=0)
     norm = np.linalg.norm(mean)
     if not np.isfinite(norm) or norm < 1e-8 or mean.shape != (384,):

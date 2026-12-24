@@ -62,7 +62,7 @@ async def invalid(request, error):
 
 @app.middleware("http")
 async def no_cache(request, call_next):
-    if release.public() and request.url.path != "/ready":
+    if release.public() and request.url.path.removeprefix(request.scope.get("root_path", "")) != "/ready":
         # Only the front proxy can reach the API. It overwrites this header.
         client = request.headers.get("x-vt-client")
         if not client:
@@ -92,6 +92,7 @@ def ready():
 def config():
     return {
         "local": auth.local(),
+        "voice": release.voice_enabled(),
         "google": not auth.local() and os.getenv("GOOGLE_LOGIN") == "true",
         "email": auth.local() or os.getenv("EMAIL_LOGIN", "true") == "true",
         "languages": LANGUAGES,
@@ -225,6 +226,8 @@ def change_search(filters: SearchFilters, uid=Depends(auth.identity)):
 
 @app.post("/queue/{action}")
 def queue(action: Literal["join", "poll", "leave", "recommend"], uid=Depends(auth.identity)):
+    if action == "join" and not release.voice_enabled():
+        raise HTTPException(503, "Voice calls are offline. Your guest searches are unchanged.")
     rate("queue:" + str(uid), 100, 60)
     return engine.tick(uid, action)
 

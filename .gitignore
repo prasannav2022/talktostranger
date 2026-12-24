@@ -5,6 +5,7 @@
 !.env.release.example
 node_modules/
 .next/
+apps/web/out/
 *.tsbuildinfo
 __pycache__/
 *.pyc

@@ -4,6 +4,8 @@ VibeTalk now supports a guest-first voice search by country. Manual age approval
 
 ## Verified locally
 
+- Render preview prepared on the render-vibetalk branch. The Blueprint passed Render's JSON schema. The exported Next.js build, TypeScript, ESLint, Ruff, 53 Python tests and five Chrome tests passed with disposable services. The browser run used a loopback adapter for test storage and LiveKit with a test-only CSP adjustment. Two pairs connected and ended. A locally sampled compact encoder run peaked at 374 MiB on Windows. Ten multilingual and boundary token sequences matched the original tokenizer. This is not a Render capacity measurement or an evaluation of matching quality.
+
 - 41 Python tests passed with all integrations enabled, including concurrent pair claims, disjoint age filters, hard safety gates, live availability, guest quota races, guest upgrade, consent withdrawal, model activation and rollback. Added release credential validation, public proxy header and cookie checks, legacy-profile eligibility, reciprocal country selection and fallback when the highest-ranked match goes offline.
 - Actual CPU MiniLM returned 384-dimensional vectors. Verified PostgreSQL 18 with pgvector storage, cosine self-distance and removal. Redis 5.0.14.1 native Windows test instance served the sorted set and limiter. Deployment targets Redis 7.
 - Two Python LiveKit RTC clients connected to local LiveKit 1.14.1. One published a generated tone and the other received nonzero audio. Verified server confirmation, ending, rating, duplicate rejection and reporting. No private microphone capture.
@@ -13,6 +15,8 @@ VibeTalk now supports a guest-first voice search by country. Manual age approval
 - Both Compose files passed config validation. Caddy validated the HTTPS configuration. The provisioning command ran twice against an isolated database and the runtime role could read the eligibility view.
 
 ## Next verification
+
+Render is the requested host. Workspace confirmation, a remote Docker build, deployment, live HTTPS checks and LiveKit Cloud authorization are pending. The free database expires after 30 days. Keep tests disposable. See the Render section of DEPLOYMENT.md.
 
 The Oracle Resource Manager stack for a dedicated Ubuntu Arm host is in deploy/oracle. Terraform 1.5.7 with the signed oracle/oci 7.32.0 provider passed local validation. Oracle sign-in, quota checks, the tenancy plan and deployment are pending. The stack accepts a public SSH key and single administrator address. Application credentials stay on the server.
 

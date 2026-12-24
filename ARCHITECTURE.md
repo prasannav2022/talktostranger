@@ -2,6 +2,8 @@
 
 ## Request flow
 
+On Render, a single Uvicorn process serves the exported Next.js site and mounts FastAPI at /api. Render terminates HTTPS. The application uses private Render Postgres and Key Value, plus the existing email and password flow. The Render-specific build runs a quantized MiniLM ONNX graph with SentencePiece tokenization, token mean pooling and per-field normalization. The standard Docker stack retains Sentence Transformers. Voice connection grants always come from the backend.
+
 The browser uses the same origin for Next.js and /api. In development Next.js forwards requests. The beta uses Caddy to route /api directly to FastAPI, set the client address and terminate HTTPS. In hosted mode Supabase handles Google sign-in with PKCE or email credentials. The API verifies the user with Supabase before linking a new identity to the requesting guest. FastAPI is the sole authoritative API in this phase. Additional NestJS, Prisma or Socket.IO layers from the wider brief are not needed for this slice. Polling every 1.9 seconds while looking and 3.7 seconds in a call renews presence. LiveKit transports audio directly. The matching service never subscribes to audio.
 
 PostgreSQL holds accounts, login mappings, optional vector(384), safety records, durable offers and busy rows. The initial idempotent schema is apps/ai-service/schema.sql. Redis holds a sorted set keyed by identity and scored by last heartbeat, short-lived local sessions and rate limits. The In queue number counts age-eligible, unsuspended queued accounts with a live lease. It is refreshed every ten seconds. It is not the number of people who meet an individual user's preferences.
