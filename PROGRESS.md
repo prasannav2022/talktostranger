@@ -1,6 +1,14 @@
 # Progress
 
-VibeTalk now supports a guest-first voice search by country. Manual age approval is removed. The matching service uses the saved birthday on every eligibility check. The queue now explains when other searchers are incompatible. Both people can independently pause the three quick filters during their current search. No cloud resources were created.
+VibeTalk now supports a guest-first voice search by country. Manual age approval is removed. The matching service uses the saved birthday on every eligibility check. The queue now explains when other searchers are incompatible. Both people can independently pause the three quick filters during their current search.
+
+## Render preview
+
+The [VibeTalk website](https://vibetalk-f4ob.onrender.com/) went live on December 24, 2026 from commit `0f411e3` on the `render-vibetalk` branch. The Render Blueprint created one free Docker web service, a free PostgreSQL 17 database and a free Key Value instance in Singapore. Both data stores block public access. Automatic deploys and Blueprint sync are off. The three previous Python services were left unchanged.
+
+Verified the public HTTPS page, its CSS and JavaScript, and the readiness, configuration and availability endpoints. The app reported working database and Key Value connections. Unauthenticated account and admin requests returned 401. API docs and the OpenAPI schema returned 404. The browser showed the country selector, five guest searches and a disabled voice search while LiveKit Cloud was unconfigured. No test users or synthetic matches were added to the hosted database.
+
+Render lists January 23, 2027 as the free database expiry. Use disposable test data and plan a migration before then if anything needs to be retained. See [deployment notes](DEPLOYMENT.md#render-preview).
 
 ## Verified locally
 
@@ -16,8 +24,8 @@ VibeTalk now supports a guest-first voice search by country. Manual age approval
 
 ## Next verification
 
-Render is the requested host. Workspace confirmation, a remote Docker build, deployment, live HTTPS checks and LiveKit Cloud authorization are pending. The free database expires after 30 days. Keep tests disposable. See the Render section of DEPLOYMENT.md.
+Connect the LiveKit Cloud project to the Render web service and redeploy. Verify the voice configuration, guest account upgrade, two-person call and TURN on separate devices and networks. Email/password login is configured. Hosted sign-in has not been tested. Supabase and Google login remain optional.
 
 The Oracle Resource Manager stack for a dedicated Ubuntu Arm host is in deploy/oracle. Terraform 1.5.7 with the signed oracle/oci 7.32.0 provider passed local validation. Oracle sign-in, quota checks, the tenancy plan and deployment are pending. The stack accepts a public SSH key and single administrator address. Application credentials stay on the server.
 
-Docker Engine and hosting credentials were unavailable. Run the Linux stack on an isolated VM, test HTTPS, Google/Supabase login, LiveKit Cloud, two real devices on separate networks, TURN and recovery. Confirm moderation, age assurance, data deletion and support arrangements before public promotion. See DEPLOYMENT.md. The weighted ranker remains active. There is no representative production cohort or measured improvement claim.
+Confirm moderation, age assurance, recovery, data deletion and support arrangements before public promotion. See DEPLOYMENT.md. The weighted ranker remains active. There is no representative production cohort or measured improvement claim.

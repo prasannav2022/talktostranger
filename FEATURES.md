@@ -13,8 +13,8 @@
 - [x] Unit, integration, competition, simulation and generated-audio coverage.
 - [ ] Representative production data, operator-reviewed model promotion and live A/B results.
 - [x] Chrome guest-to-guest call with generated media and responsive country picker. Separate beta Compose stack, HTTPS proxy, application role and startup checks.
-- [x] Render Blueprint and single-origin web/API build, compact consent-based embedding path and offline voice protection. Validated locally.
-- [ ] Hosted authentication, real-device audio, TURN and cloud deployment verification.
+- [x] Render Blueprint, single-origin web/API build, compact consent-based embedding path and offline voice protection. Verified the deployed page, API health, storage readiness and access controls over HTTPS.
+- [ ] LiveKit Cloud credentials, hosted account checks, real-device audio and TURN verification.
 
 ## Broader master brief
 
@@ -27,4 +27,4 @@ The reference images guide appearance. Text chat, group chat, friends, payments,
 5. Safety, feedback and matching Insights exist. Moderation review, appeals, platform administration and notifications remain.
 6. Wallet, gifts and payment sandbox remain.
 7. Matching AI exists. Other AI features remain separate and must respect consent.
-8. Hosting, scaling, PWA, real-device and security validation remain.
+8. The Render preview is live. Long-term hosting, scaling, PWA, real-device and security validation remain.
